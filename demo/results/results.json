@@ -1,0 +1,778 @@
+[
+  {
+    "check": "PASS",
+    "exit": 0,
+    "id": "clear",
+    "input": {
+      "as_of": 100,
+      "events": [
+        {
+          "minute": 98,
+          "signal": "SESSION",
+          "state": "PASS"
+        },
+        {
+          "minute": 95,
+          "signal": "QUEUE",
+          "state": "PASS"
+        },
+        {
+          "minute": 95,
+          "signal": "WORKER",
+          "state": "PASS"
+        },
+        {
+          "minute": 96,
+          "signal": "STORE",
+          "state": "PASS"
+        },
+        {
+          "minute": 97,
+          "signal": "CAPACITY",
+          "state": "PASS"
+        },
+        {
+          "minute": 98,
+          "signal": "CLIENT",
+          "state": "PASS"
+        }
+      ],
+      "impact": "SINGLE",
+      "ticket": "T101",
+      "version": 1
+    },
+    "output": {
+      "active": [],
+      "conflict": [],
+      "decision": "MONITOR",
+      "hypothesis": null,
+      "matches": [],
+      "missing": [],
+      "reason": "ALL_CLEAR",
+      "stale": [],
+      "ticket": "T101",
+      "timeline": [
+        {
+          "minute": 95,
+          "signal": "QUEUE",
+          "state": "PASS"
+        },
+        {
+          "minute": 95,
+          "signal": "WORKER",
+          "state": "PASS"
+        },
+        {
+          "minute": 96,
+          "signal": "STORE",
+          "state": "PASS"
+        },
+        {
+          "minute": 97,
+          "signal": "CAPACITY",
+          "state": "PASS"
+        },
+        {
+          "minute": 98,
+          "signal": "CLIENT",
+          "state": "PASS"
+        },
+        {
+          "minute": 98,
+          "signal": "SESSION",
+          "state": "PASS"
+        }
+      ]
+    },
+    "title": "Six recent passes",
+    "why": "Every signal passed within the last 30 minutes, so there is nothing to hand over."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "partial",
+    "input": {
+      "as_of": 100,
+      "events": [
+        {
+          "minute": 95,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        }
+      ],
+      "impact": "SINGLE",
+      "ticket": "T102",
+      "version": 1
+    },
+    "output": {
+      "active": [
+        "QUEUE"
+      ],
+      "conflict": [],
+      "decision": "COLLECT",
+      "hypothesis": null,
+      "matches": [
+        {
+          "id": "RB01",
+          "score": 1
+        },
+        {
+          "id": "RB02",
+          "score": 1
+        }
+      ],
+      "missing": [
+        "WORKER",
+        "STORE",
+        "CAPACITY",
+        "CLIENT",
+        "SESSION"
+      ],
+      "reason": "PARTIAL",
+      "stale": [],
+      "ticket": "T102",
+      "timeline": [
+        {
+          "minute": 95,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        }
+      ]
+    },
+    "title": "One failed signal",
+    "why": "QUEUE failed at minute 95. Two runbooks list QUEUE, and each still lacks its second signal."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "matched",
+    "input": {
+      "as_of": 220,
+      "events": [
+        {
+          "minute": 212,
+          "signal": "SESSION",
+          "state": "FAIL"
+        },
+        {
+          "minute": 210,
+          "signal": "CLIENT",
+          "state": "FAIL"
+        },
+        {
+          "minute": 215,
+          "signal": "QUEUE",
+          "state": "PASS"
+        },
+        {
+          "minute": 215,
+          "signal": "WORKER",
+          "state": "PASS"
+        }
+      ],
+      "impact": "TEAM",
+      "ticket": "T103",
+      "version": 1
+    },
+    "output": {
+      "active": [
+        "CLIENT",
+        "SESSION"
+      ],
+      "conflict": [],
+      "decision": "ESCALATE",
+      "hypothesis": "SESSION_FAILURE",
+      "matches": [
+        {
+          "id": "RB04",
+          "score": 2
+        }
+      ],
+      "missing": [
+        "STORE",
+        "CAPACITY"
+      ],
+      "reason": "MATCHED",
+      "stale": [],
+      "ticket": "T103",
+      "timeline": [
+        {
+          "minute": 210,
+          "signal": "CLIENT",
+          "state": "FAIL"
+        },
+        {
+          "minute": 212,
+          "signal": "SESSION",
+          "state": "FAIL"
+        },
+        {
+          "minute": 215,
+          "signal": "QUEUE",
+          "state": "PASS"
+        },
+        {
+          "minute": 215,
+          "signal": "WORKER",
+          "state": "PASS"
+        }
+      ]
+    },
+    "title": "One complete match",
+    "why": "CLIENT failed at minute 210 and SESSION at 212. Together they complete RB04, and no other runbook lists either signal."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "tied",
+    "input": {
+      "as_of": 310,
+      "events": [
+        {
+          "minute": 302,
+          "signal": "CAPACITY",
+          "state": "FAIL"
+        },
+        {
+          "minute": 300,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 301,
+          "signal": "WORKER",
+          "state": "FAIL"
+        }
+      ],
+      "impact": "TEAM",
+      "ticket": "T104",
+      "version": 1
+    },
+    "output": {
+      "active": [
+        "QUEUE",
+        "WORKER",
+        "CAPACITY"
+      ],
+      "conflict": [],
+      "decision": "REVIEW",
+      "hypothesis": null,
+      "matches": [
+        {
+          "id": "RB01",
+          "score": 2
+        },
+        {
+          "id": "RB02",
+          "score": 2
+        },
+        {
+          "id": "RB03",
+          "score": 1
+        }
+      ],
+      "missing": [
+        "STORE",
+        "CLIENT",
+        "SESSION"
+      ],
+      "reason": "AMBIGUOUS",
+      "stale": [],
+      "ticket": "T104",
+      "timeline": [
+        {
+          "minute": 300,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 301,
+          "signal": "WORKER",
+          "state": "FAIL"
+        },
+        {
+          "minute": 302,
+          "signal": "CAPACITY",
+          "state": "FAIL"
+        }
+      ]
+    },
+    "title": "Two complete matches",
+    "why": "QUEUE and WORKER complete RB01. QUEUE and CAPACITY complete RB02. The evidence fits both, so the report names no hypothesis."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "tie-resolved",
+    "input": {
+      "as_of": 310,
+      "events": [
+        {
+          "minute": 300,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 301,
+          "signal": "WORKER",
+          "state": "FAIL"
+        },
+        {
+          "minute": 302,
+          "signal": "CAPACITY",
+          "state": "FAIL"
+        },
+        {
+          "minute": 308,
+          "signal": "CAPACITY",
+          "state": "PASS"
+        }
+      ],
+      "impact": "TEAM",
+      "ticket": "T104",
+      "version": 1
+    },
+    "output": {
+      "active": [
+        "QUEUE",
+        "WORKER"
+      ],
+      "conflict": [],
+      "decision": "ESCALATE",
+      "hypothesis": "WORKER_STALL",
+      "matches": [
+        {
+          "id": "RB01",
+          "score": 2
+        },
+        {
+          "id": "RB02",
+          "score": 1
+        },
+        {
+          "id": "RB03",
+          "score": 1
+        }
+      ],
+      "missing": [
+        "STORE",
+        "CLIENT",
+        "SESSION"
+      ],
+      "reason": "MATCHED",
+      "stale": [],
+      "ticket": "T104",
+      "timeline": [
+        {
+          "minute": 300,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 301,
+          "signal": "WORKER",
+          "state": "FAIL"
+        },
+        {
+          "minute": 302,
+          "signal": "CAPACITY",
+          "state": "FAIL"
+        },
+        {
+          "minute": 308,
+          "signal": "CAPACITY",
+          "state": "PASS"
+        }
+      ]
+    },
+    "title": "The same ticket after a newer pass",
+    "why": "CAPACITY passed at minute 308, after its failure at 302. Only the latest minute counts, so RB02 drops to one signal and RB01 is the only complete match."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "site",
+    "input": {
+      "as_of": 60,
+      "events": [
+        {
+          "minute": 55,
+          "signal": "STORE",
+          "state": "FAIL"
+        }
+      ],
+      "impact": "SITE",
+      "ticket": "T105",
+      "version": 1
+    },
+    "output": {
+      "active": [
+        "STORE"
+      ],
+      "conflict": [],
+      "decision": "ESCALATE",
+      "hypothesis": null,
+      "matches": [
+        {
+          "id": "RB03",
+          "score": 1
+        }
+      ],
+      "missing": [
+        "QUEUE",
+        "WORKER",
+        "CAPACITY",
+        "CLIENT",
+        "SESSION"
+      ],
+      "reason": "SITE_IMPACT",
+      "stale": [],
+      "ticket": "T105",
+      "timeline": [
+        {
+          "minute": 55,
+          "signal": "STORE",
+          "state": "FAIL"
+        }
+      ]
+    },
+    "title": "A site-wide report with one failure",
+    "why": "STORE failed at minute 55. One signal completes no runbook, but a failure on a SITE ticket is handed over at once."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "site-without-evidence",
+    "input": {
+      "as_of": 60,
+      "events": [],
+      "impact": "SITE",
+      "ticket": "T106",
+      "version": 1
+    },
+    "output": {
+      "active": [],
+      "conflict": [],
+      "decision": "COLLECT",
+      "hypothesis": null,
+      "matches": [],
+      "missing": [
+        "QUEUE",
+        "WORKER",
+        "STORE",
+        "CAPACITY",
+        "CLIENT",
+        "SESSION"
+      ],
+      "reason": "INCOMPLETE",
+      "stale": [],
+      "ticket": "T106",
+      "timeline": []
+    },
+    "title": "A site-wide report with no observations",
+    "why": "The impact field says SITE, but no signal was observed. That alone does not show an outage."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "stale",
+    "input": {
+      "as_of": 400,
+      "events": [
+        {
+          "minute": 369,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 370,
+          "signal": "WORKER",
+          "state": "FAIL"
+        }
+      ],
+      "impact": "TEAM",
+      "ticket": "T107",
+      "version": 1
+    },
+    "output": {
+      "active": [
+        "WORKER"
+      ],
+      "conflict": [],
+      "decision": "COLLECT",
+      "hypothesis": null,
+      "matches": [
+        {
+          "id": "RB01",
+          "score": 1
+        },
+        {
+          "id": "RB03",
+          "score": 1
+        }
+      ],
+      "missing": [
+        "STORE",
+        "CAPACITY",
+        "CLIENT",
+        "SESSION"
+      ],
+      "reason": "PARTIAL",
+      "stale": [
+        "QUEUE"
+      ],
+      "ticket": "T107",
+      "timeline": [
+        {
+          "minute": 369,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 370,
+          "signal": "WORKER",
+          "state": "FAIL"
+        }
+      ]
+    },
+    "title": "One failure on each side of the age limit",
+    "why": "At minute 400, WORKER is exactly 30 minutes old and still counts. QUEUE is 31 minutes old and does not, so RB01 has one signal."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "conflict",
+    "input": {
+      "as_of": 500,
+      "events": [
+        {
+          "minute": 500,
+          "signal": "SESSION",
+          "state": "PASS"
+        },
+        {
+          "minute": 500,
+          "signal": "SESSION",
+          "state": "FAIL"
+        },
+        {
+          "minute": 495,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 496,
+          "signal": "WORKER",
+          "state": "FAIL"
+        }
+      ],
+      "impact": "TEAM",
+      "ticket": "T108",
+      "version": 1
+    },
+    "output": {
+      "active": [
+        "QUEUE",
+        "WORKER"
+      ],
+      "conflict": [
+        "SESSION"
+      ],
+      "decision": "REVIEW",
+      "hypothesis": "WORKER_STALL",
+      "matches": [
+        {
+          "id": "RB01",
+          "score": 2
+        },
+        {
+          "id": "RB02",
+          "score": 1
+        },
+        {
+          "id": "RB03",
+          "score": 1
+        }
+      ],
+      "missing": [
+        "STORE",
+        "CAPACITY",
+        "CLIENT"
+      ],
+      "reason": "CONFLICT",
+      "stale": [],
+      "ticket": "T108",
+      "timeline": [
+        {
+          "minute": 495,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 496,
+          "signal": "WORKER",
+          "state": "FAIL"
+        },
+        {
+          "minute": 500,
+          "signal": "SESSION",
+          "state": "FAIL"
+        },
+        {
+          "minute": 500,
+          "signal": "SESSION",
+          "state": "PASS"
+        }
+      ]
+    },
+    "title": "A contradiction next to a complete match",
+    "why": "SESSION both failed and passed at minute 500. RB01 is complete and keeps its hypothesis, but a person should settle the contradiction first."
+  },
+  {
+    "check": "PASS",
+    "exit": 0,
+    "id": "recovery",
+    "input": {
+      "as_of": 625,
+      "events": [
+        {
+          "minute": 620,
+          "signal": "WORKER",
+          "state": "PASS"
+        },
+        {
+          "minute": 620,
+          "signal": "QUEUE",
+          "state": "PASS"
+        },
+        {
+          "minute": 610,
+          "signal": "SESSION",
+          "state": "PASS"
+        },
+        {
+          "minute": 610,
+          "signal": "CLIENT",
+          "state": "PASS"
+        },
+        {
+          "minute": 610,
+          "signal": "CAPACITY",
+          "state": "PASS"
+        },
+        {
+          "minute": 610,
+          "signal": "STORE",
+          "state": "PASS"
+        },
+        {
+          "minute": 600,
+          "signal": "WORKER",
+          "state": "FAIL"
+        },
+        {
+          "minute": 600,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        }
+      ],
+      "impact": "TEAM",
+      "ticket": "T109",
+      "version": 1
+    },
+    "output": {
+      "active": [],
+      "conflict": [],
+      "decision": "MONITOR",
+      "hypothesis": null,
+      "matches": [],
+      "missing": [],
+      "reason": "ALL_CLEAR",
+      "stale": [],
+      "ticket": "T109",
+      "timeline": [
+        {
+          "minute": 600,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 600,
+          "signal": "WORKER",
+          "state": "FAIL"
+        },
+        {
+          "minute": 610,
+          "signal": "STORE",
+          "state": "PASS"
+        },
+        {
+          "minute": 610,
+          "signal": "CAPACITY",
+          "state": "PASS"
+        },
+        {
+          "minute": 610,
+          "signal": "CLIENT",
+          "state": "PASS"
+        },
+        {
+          "minute": 610,
+          "signal": "SESSION",
+          "state": "PASS"
+        },
+        {
+          "minute": 620,
+          "signal": "QUEUE",
+          "state": "PASS"
+        },
+        {
+          "minute": 620,
+          "signal": "WORKER",
+          "state": "PASS"
+        }
+      ]
+    },
+    "title": "A failure that has cleared",
+    "why": "QUEUE and WORKER failed at minute 600 and passed at 620. The timeline keeps the failures, and the decision uses the passes."
+  },
+  {
+    "check": "PASS",
+    "exit": 2,
+    "id": "future-event",
+    "input": {
+      "as_of": 100,
+      "events": [
+        {
+          "minute": 90,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 101,
+          "signal": "WORKER",
+          "state": "FAIL"
+        }
+      ],
+      "impact": "TEAM",
+      "ticket": "T110",
+      "version": 1
+    },
+    "output": {
+      "error": "INVALID"
+    },
+    "title": "One impossible time rejects the ticket",
+    "why": "The second event is dated one minute after the ticket. No part of the input is used."
+  },
+  {
+    "check": "PASS",
+    "exit": 2,
+    "id": "malformed",
+    "input": "{\"version\": 1, \"ticket\": \"T111\", \"events\": [",
+    "output": {
+      "error": "INVALID"
+    },
+    "title": "Text that is not complete JSON",
+    "why": "The document stops in the middle."
+  }
+]

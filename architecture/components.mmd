@@ -1,0 +1,12 @@
+flowchart LR
+    input["one ticket as JSON"] --> parse["parse: strict JSON, 16384 bytes"]
+    parse --> validate["validate: exact fields and limits"]
+    validate --> timeline["timeline: distinct events in order"]
+    timeline --> evidence["evidence: latest minute of each signal"]
+    evidence --> runbooks["runbooks: rank by active signals"]
+    runbooks --> hypothesis["hypothesis: only one complete match"]
+    evidence --> decision["decision: first of seven rules"]
+    hypothesis --> decision
+    decision --> person["report for a support engineer"]
+    parse -->|refused| invalid["INVALID, exit 2"]
+    validate -->|refused| invalid

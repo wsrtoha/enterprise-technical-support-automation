@@ -1,0 +1,8 @@
+{"version": 1, "ticket": "T101", "impact": "SINGLE", "as_of": 100, "events": [
+  {"minute": 98, "signal": "SESSION", "state": "PASS"},
+  {"minute": 95, "signal": "QUEUE", "state": "PASS"},
+  {"minute": 95, "signal": "WORKER", "state": "PASS"},
+  {"minute": 96, "signal": "STORE", "state": "PASS"},
+  {"minute": 97, "signal": "CAPACITY", "state": "PASS"},
+  {"minute": 98, "signal": "CLIENT", "state": "PASS"}
+]}

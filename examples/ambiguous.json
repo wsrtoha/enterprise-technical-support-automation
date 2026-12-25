@@ -1,0 +1,5 @@
+{"version": 1, "ticket": "T104", "impact": "TEAM", "as_of": 310, "events": [
+  {"minute": 302, "signal": "CAPACITY", "state": "FAIL"},
+  {"minute": 300, "signal": "QUEUE", "state": "FAIL"},
+  {"minute": 301, "signal": "WORKER", "state": "FAIL"}
+]}
