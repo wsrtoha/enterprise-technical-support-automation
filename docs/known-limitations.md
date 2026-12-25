@@ -1,11 +1,11 @@
 # Known limitations
 
-These limits apply to version 0.1.0.
+These limits apply to version 0.2.0.
 
 | ID | Limitation |
 |---|---|
 | L-1 | All data is synthetic. The tool has not been compared with real tickets or real incidents. |
-| L-2 | A hypothesis is a label for a matching pair of signals. It is not a confirmed cause. |
+| L-2 | A hypothesis names a complete pair after the available leads have been checked. It is not a confirmed cause. An entirely unobserved fault can still exist. |
 | L-3 | The four runbooks and six signals are fixed. An incident outside them can show up as leads, as a misleading match or not at all. |
 | L-4 | MONITOR means that six signals passed recently. It does not mean that the service is healthy. |
 | L-5 | The tool trusts each event as given. It cannot see a wrong minute or a wrong state. |

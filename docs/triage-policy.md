@@ -36,16 +36,27 @@ An observation that is 30 minutes old still counts, and one that is 31 minutes o
 
 A runbook with both signals active is a complete match. With one active signal it is only a lead, and it appears in the ranking so that a person can see what to check next. Runbooks with the same score are sorted by id. That order carries no preference.
 
-The hypothesis appears only when exactly one runbook is complete. With two or more, the evidence cannot tell them apart. QUEUE, WORKER and STORE together complete both RB01 and RB03, for example.
+## Open alternatives
+
+For each pair, look at the latest minute for each signal. A fresh, uncontradicted PASS on either signal closes that pair. Otherwise, keep a lead if at least one signal has a FAIL at its latest minute. That FAIL may be stale or tied with a PASS. It justifies a recheck, but only a fresh, uncontradicted FAIL scores a point.
+
+For each incomplete lead, `not_ruled_out` has one row per signal needing a check. Rows follow runbook ID order, then the signal order in the input table. The reason is MISSING, STALE or CONFLICT. A complete match appears in `matches` and needs no such row. A pair with no observed failure at either latest minute is outside the list.
+
+Consider two pairs that both match. When both failures in one pair expire together, its score drops to zero. Both signals still need a recheck. This prevents age alone from creating a hypothesis, even when a runbook disappears from the ranking.
 
 ## Order of the decision rules
 
-1. An active failure on a SITE ticket is handed over first, because waiting for better evidence costs more people their time. SITE alone is not enough. Without an active failure, the impact field is only a claim about how many people are affected.
-2. A recent contradiction comes next. Even a complete match may look different once it is settled, so the hypothesis stays in the report but the decision is REVIEW.
-3. Several complete matches need a person to choose.
-4. One complete match is ready to hand over.
-5. A failure that completes nothing calls for more observations.
-6. Without any failure, stale or missing signals still leave a gap.
-7. MONITOR needs six recent passes.
+1. A SITE ticket with an active failure needs an immediate handoff, even when the cause is unknown.
+2. Review any fresh contradiction first on other tickets.
+3. Several complete matches require review.
+4. One complete match with an open alternative requires review. Check the listed signals.
+5. One complete match with no open alternative is ready for handoff.
+6. A failure that completes nothing calls for more observations.
+7. Without any active failure, stale or missing signals still leave a gap.
+8. MONITOR needs six recent passes.
 
-Missing and stale signals do not weaken a complete match. They stay in the report, where a person can weigh them.
+The hypothesis and the handoff answer different questions. A hypothesis requires exactly one complete match and no open alternative. SITE urgency never supplies missing evidence. A conflict outside the remaining leads can still require review.
+
+## Compatibility
+
+Version 0.2.0 changes the default report and decision rules. The ticket schema remains at version 1. Only `--legacy` replays the old rules. It omits `not_ruled_out` and can name a hypothesis when records expire. Use it only to reproduce historical output.

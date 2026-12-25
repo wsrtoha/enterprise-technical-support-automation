@@ -1,6 +1,8 @@
 """Offline triage for one invented support ticket.
 
-Usage: python3 -B triage.py < ticket.json
+Usage: python3 -B triage.py [--legacy] < ticket.json
+
+Use --legacy only to replay the v0.1.0 report and decision rules.
 
 One run reads one JSON document from standard input and writes one line of JSON to standard output. parse,
 validate and analyze are pure functions: they take values, return new values and touch no file, network, clock or
@@ -20,7 +22,7 @@ except KeyboardInterrupt:
     # Loading these takes most of the time before main() can handle Ctrl-C.
     sys.exit(130)
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 MAX_BYTES = 16384
 MAX_DEPTH = 6
 MAX_EVENTS = 64
@@ -161,7 +163,24 @@ def rank_runbooks(active):
     return sorted((row for row in scores if row[1]), key=lambda row: (-row[1], row[0]))
 
 
-def decide(impact, evidence, complete):
+def open_checks(timeline, evidence):
+    """List unresolved signals for plausible but incomplete runbooks, in runbook and signal order."""
+    # Keep the last failure as a reason to check again even when both signals age out.
+    # A newer pass supersedes the failure. A tie at the latest minute leaves it open.
+    latest = {signal: minute for minute, signal, _ in timeline}
+    leads = {signal for minute, signal, state in timeline if minute == latest[signal] and state == "FAIL"}
+    unknown = {signal: kind.upper() for kind in ("missing", "stale", "conflict") for signal in evidence[kind]}
+    checks = []
+    for book, _, pair in RUNBOOKS:
+        if leads.isdisjoint(pair) or any(signal in evidence["healthy"] for signal in pair):
+            continue
+        for signal in sorted(pair, key=SIGNALS.index):
+            if signal in unknown:
+                checks.append({"runbook": book, "check": signal, "reason": unknown[signal]})
+    return checks
+
+
+def decide(impact, evidence, complete, checks):
     """Return the decision and reason of the first rule that applies."""
     if impact == "SITE" and evidence["active"]:
         return "ESCALATE", "SITE_IMPACT"
@@ -169,6 +188,8 @@ def decide(impact, evidence, complete):
         return "REVIEW", "CONFLICT"
     if len(complete) > 1:
         return "REVIEW", "AMBIGUOUS"
+    if complete and checks:
+        return "REVIEW", "OPEN_ALTERNATIVES"
     if complete:
         return "ESCALATE", "MATCHED"
     if evidence["active"]:
@@ -178,7 +199,7 @@ def decide(impact, evidence, complete):
     return "MONITOR", "ALL_CLEAR"
 
 
-def analyze(document):
+def analyze(document, *, legacy=False):
     """Return the report for a validated document. The document is not changed."""
     timeline = build_timeline(document["events"])
     evidence = {"active": [], "healthy": [], "stale": [], "conflict": [], "missing": []}
@@ -186,9 +207,10 @@ def analyze(document):
         evidence[classify(signal, timeline, document["as_of"])].append(signal)
     matches = rank_runbooks(evidence["active"])
     complete = [name for name, score in matches if score == COMPLETE]
-    decision, reason = decide(document["impact"], evidence, complete)
+    checks = [] if legacy else open_checks(timeline, evidence)
+    decision, reason = decide(document["impact"], evidence, complete, checks)
     names = {name: hypothesis for name, hypothesis, _ in RUNBOOKS}
-    return {
+    report = {
         "ticket": document["ticket"],
         "timeline": [{"minute": minute, "signal": signal, "state": state} for minute, signal, state in timeline],
         "active": evidence["active"],
@@ -196,11 +218,13 @@ def analyze(document):
         "conflict": evidence["conflict"],
         "missing": evidence["missing"],
         "matches": [{"id": name, "score": score} for name, score in matches],
-        # The hypothesis stands beside the decision. A conflict or a site-wide impact does not remove it.
-        "hypothesis": names[complete[0]] if len(complete) == 1 else None,
+        "hypothesis": names[complete[0]] if len(complete) == 1 and not checks else None,
         "decision": decision,
         "reason": reason,
     }
+    if not legacy:
+        report["not_ruled_out"] = checks
+    return report
 
 
 def render(value):
@@ -208,14 +232,14 @@ def render(value):
     return (json.dumps(value, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
 
 
-def triage(raw):
+def triage(raw, *, legacy=False):
     """Return (exit code, output bytes) for the bytes of one document."""
     try:
         document = parse(raw)
         validate(document)
     except Invalid:
         return 2, render({"error": "INVALID"})
-    report = analyze(document)
+    report = analyze(document, legacy=legacy)
     return int(report["decision"] != "MONITOR"), render(report)
 
 
@@ -252,7 +276,10 @@ def write_all(data):
 def main(args):
     try:
         try:
-            code, output = (2, render({"error": "USAGE"})) if args else triage(read_document())
+            if args and args != ["--legacy"]:
+                code, output = 2, render({"error": "USAGE"})
+            else:
+                code, output = triage(read_document(), legacy=bool(args))
         except OSError:
             code, output = 3, render({"error": "IO_ERROR"})
         try:

@@ -45,6 +45,11 @@ Hypothesis: none.
 | RB01 | 1 | QUEUE |
 | RB02 | 1 | QUEUE |
 
+| Open runbook | Check | Reason |
+|---|---|---|
+| RB01 | WORKER | MISSING |
+| RB02 | CAPACITY | MISSING |
+
 ## One complete match
 
 Scenario `matched`: exit 1, PASS.
@@ -93,15 +98,19 @@ Hypothesis: none.
 | RB02 | 2 | QUEUE, CAPACITY |
 | RB03 | 1 | WORKER |
 
+| Open runbook | Check | Reason |
+|---|---|---|
+| RB03 | STORE | MISSING |
+
 ## The same ticket after a newer pass
 
 Scenario `tie-resolved`: exit 1, PASS.
 
-CAPACITY passed at minute 308, after its failure at 302. Only the latest minute counts, so RB02 drops to one signal and RB01 is the only complete match.
+CAPACITY passed at minute 308. RB02 drops out, but a STORE failure would complete RB03. Check STORE before naming a hypothesis.
 
 Ticket T104, impact TEAM, minute 310.
-Decision: ESCALATE, reason MATCHED.
-Hypothesis: WORKER_STALL.
+Decision: REVIEW, reason OPEN_ALTERNATIVES.
+Hypothesis: none.
 
 | Signal | Latest minute | State | Judged |
 |---|---|---|---|
@@ -117,6 +126,94 @@ Hypothesis: WORKER_STALL.
 | RB01 | 2 | QUEUE, WORKER |
 | RB02 | 1 | QUEUE |
 | RB03 | 1 | WORKER |
+
+| Open runbook | Check | Reason |
+|---|---|---|
+| RB03 | STORE | MISSING |
+
+## A fresh STORE pass closes the remaining lead
+
+Scenario `store-checked`: exit 1, PASS.
+
+STORE passed at minute 310. Both competing pairs now have a fresh pass, leaving RB01 as the working hypothesis.
+
+Ticket T104, impact TEAM, minute 310.
+Decision: ESCALATE, reason MATCHED.
+Hypothesis: WORKER_STALL.
+
+| Signal | Latest minute | State | Judged |
+|---|---|---|---|
+| QUEUE | 300 | FAIL | active |
+| WORKER | 301 | FAIL | active |
+| STORE | 310 | PASS | healthy |
+| CAPACITY | 308 | PASS | healthy |
+| CLIENT | - | - | missing |
+| SESSION | - | - | missing |
+
+| Runbook | Score | Matched signals |
+|---|---|---|
+| RB01 | 2 | QUEUE, WORKER |
+| RB02 | 1 | QUEUE |
+| RB03 | 1 | WORKER |
+
+## Two matches at minute 330
+
+Scenario `age-30`: exit 1, PASS.
+
+CAPACITY failed exactly 30 minutes ago. Both RB01 and RB02 still match.
+
+Ticket T112, impact TEAM, minute 330.
+Decision: REVIEW, reason AMBIGUOUS.
+Hypothesis: none.
+
+| Signal | Latest minute | State | Judged |
+|---|---|---|---|
+| QUEUE | 325 | FAIL | active |
+| WORKER | 325 | FAIL | active |
+| STORE | - | - | missing |
+| CAPACITY | 300 | FAIL | active |
+| CLIENT | - | - | missing |
+| SESSION | - | - | missing |
+
+| Runbook | Score | Matched signals |
+|---|---|---|
+| RB01 | 2 | QUEUE, WORKER |
+| RB02 | 2 | QUEUE, CAPACITY |
+| RB03 | 1 | WORKER |
+
+| Open runbook | Check | Reason |
+|---|---|---|
+| RB03 | STORE | MISSING |
+
+## The same observations one minute later
+
+Scenario `age-31`: exit 1, PASS.
+
+CAPACITY is stale. Recheck it and collect STORE. No new observation has settled the cause.
+
+Ticket T112, impact TEAM, minute 331.
+Decision: REVIEW, reason OPEN_ALTERNATIVES.
+Hypothesis: none.
+
+| Signal | Latest minute | State | Judged |
+|---|---|---|---|
+| QUEUE | 325 | FAIL | active |
+| WORKER | 325 | FAIL | active |
+| STORE | - | - | missing |
+| CAPACITY | 300 | FAIL | stale |
+| CLIENT | - | - | missing |
+| SESSION | - | - | missing |
+
+| Runbook | Score | Matched signals |
+|---|---|---|
+| RB01 | 2 | QUEUE, WORKER |
+| RB02 | 1 | QUEUE |
+| RB03 | 1 | WORKER |
+
+| Open runbook | Check | Reason |
+|---|---|---|
+| RB02 | CAPACITY | STALE |
+| RB03 | STORE | MISSING |
 
 ## A site-wide report with one failure
 
@@ -140,6 +237,10 @@ Hypothesis: none.
 | Runbook | Score | Matched signals |
 |---|---|---|
 | RB03 | 1 | STORE |
+
+| Open runbook | Check | Reason |
+|---|---|---|
+| RB03 | WORKER | MISSING |
 
 ## A site-wide report with no observations
 
@@ -184,15 +285,22 @@ Hypothesis: none.
 | RB01 | 1 | WORKER |
 | RB03 | 1 | WORKER |
 
+| Open runbook | Check | Reason |
+|---|---|---|
+| RB01 | QUEUE | STALE |
+| RB02 | QUEUE | STALE |
+| RB02 | CAPACITY | MISSING |
+| RB03 | STORE | MISSING |
+
 ## A contradiction next to a complete match
 
 Scenario `conflict`: exit 1, PASS.
 
-SESSION both failed and passed at minute 500. RB01 is complete and keeps its hypothesis, but a person should settle the contradiction first.
+SESSION both failed and passed at minute 500. Resolve the conflict and check the missing signals before naming a hypothesis.
 
 Ticket T108, impact TEAM, minute 500.
 Decision: REVIEW, reason CONFLICT.
-Hypothesis: WORKER_STALL.
+Hypothesis: none.
 
 | Signal | Latest minute | State | Judged |
 |---|---|---|---|
@@ -208,6 +316,13 @@ Hypothesis: WORKER_STALL.
 | RB01 | 2 | QUEUE, WORKER |
 | RB02 | 1 | QUEUE |
 | RB03 | 1 | WORKER |
+
+| Open runbook | Check | Reason |
+|---|---|---|
+| RB02 | CAPACITY | MISSING |
+| RB03 | STORE | MISSING |
+| RB04 | CLIENT | MISSING |
+| RB04 | SESSION | CONFLICT |
 
 ## A failure that has cleared
 
@@ -246,7 +361,7 @@ Output: `{"error": "INVALID"}`
 
 ## Totals
 
-Scenarios: 12 PASS, 0 FAIL.
+Scenarios: 15 PASS, 0 FAIL.
 
 ## Limits
 

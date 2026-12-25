@@ -48,6 +48,7 @@
       "hypothesis": null,
       "matches": [],
       "missing": [],
+      "not_ruled_out": [],
       "reason": "ALL_CLEAR",
       "stale": [],
       "ticket": "T101",
@@ -128,6 +129,18 @@
         "CLIENT",
         "SESSION"
       ],
+      "not_ruled_out": [
+        {
+          "check": "WORKER",
+          "reason": "MISSING",
+          "runbook": "RB01"
+        },
+        {
+          "check": "CAPACITY",
+          "reason": "MISSING",
+          "runbook": "RB02"
+        }
+      ],
       "reason": "PARTIAL",
       "stale": [],
       "ticket": "T102",
@@ -192,6 +205,7 @@
         "STORE",
         "CAPACITY"
       ],
+      "not_ruled_out": [],
       "reason": "MATCHED",
       "stale": [],
       "ticket": "T103",
@@ -276,6 +290,13 @@
         "CLIENT",
         "SESSION"
       ],
+      "not_ruled_out": [
+        {
+          "check": "STORE",
+          "reason": "MISSING",
+          "runbook": "RB03"
+        }
+      ],
       "reason": "AMBIGUOUS",
       "stale": [],
       "ticket": "T104",
@@ -338,8 +359,8 @@
         "WORKER"
       ],
       "conflict": [],
-      "decision": "ESCALATE",
-      "hypothesis": "WORKER_STALL",
+      "decision": "REVIEW",
+      "hypothesis": null,
       "matches": [
         {
           "id": "RB01",
@@ -359,7 +380,14 @@
         "CLIENT",
         "SESSION"
       ],
-      "reason": "MATCHED",
+      "not_ruled_out": [
+        {
+          "check": "STORE",
+          "reason": "MISSING",
+          "runbook": "RB03"
+        }
+      ],
+      "reason": "OPEN_ALTERNATIVES",
       "stale": [],
       "ticket": "T104",
       "timeline": [
@@ -386,7 +414,283 @@
       ]
     },
     "title": "The same ticket after a newer pass",
-    "why": "CAPACITY passed at minute 308, after its failure at 302. Only the latest minute counts, so RB02 drops to one signal and RB01 is the only complete match."
+    "why": "CAPACITY passed at minute 308. RB02 drops out, but a STORE failure would complete RB03. Check STORE before naming a hypothesis."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "store-checked",
+    "input": {
+      "as_of": 310,
+      "events": [
+        {
+          "minute": 300,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 301,
+          "signal": "WORKER",
+          "state": "FAIL"
+        },
+        {
+          "minute": 302,
+          "signal": "CAPACITY",
+          "state": "FAIL"
+        },
+        {
+          "minute": 308,
+          "signal": "CAPACITY",
+          "state": "PASS"
+        },
+        {
+          "minute": 310,
+          "signal": "STORE",
+          "state": "PASS"
+        }
+      ],
+      "impact": "TEAM",
+      "ticket": "T104",
+      "version": 1
+    },
+    "output": {
+      "active": [
+        "QUEUE",
+        "WORKER"
+      ],
+      "conflict": [],
+      "decision": "ESCALATE",
+      "hypothesis": "WORKER_STALL",
+      "matches": [
+        {
+          "id": "RB01",
+          "score": 2
+        },
+        {
+          "id": "RB02",
+          "score": 1
+        },
+        {
+          "id": "RB03",
+          "score": 1
+        }
+      ],
+      "missing": [
+        "CLIENT",
+        "SESSION"
+      ],
+      "not_ruled_out": [],
+      "reason": "MATCHED",
+      "stale": [],
+      "ticket": "T104",
+      "timeline": [
+        {
+          "minute": 300,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 301,
+          "signal": "WORKER",
+          "state": "FAIL"
+        },
+        {
+          "minute": 302,
+          "signal": "CAPACITY",
+          "state": "FAIL"
+        },
+        {
+          "minute": 308,
+          "signal": "CAPACITY",
+          "state": "PASS"
+        },
+        {
+          "minute": 310,
+          "signal": "STORE",
+          "state": "PASS"
+        }
+      ]
+    },
+    "title": "A fresh STORE pass closes the remaining lead",
+    "why": "STORE passed at minute 310. Both competing pairs now have a fresh pass, leaving RB01 as the working hypothesis."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "age-30",
+    "input": {
+      "as_of": 330,
+      "events": [
+        {
+          "minute": 300,
+          "signal": "CAPACITY",
+          "state": "FAIL"
+        },
+        {
+          "minute": 325,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 325,
+          "signal": "WORKER",
+          "state": "FAIL"
+        }
+      ],
+      "impact": "TEAM",
+      "ticket": "T112",
+      "version": 1
+    },
+    "output": {
+      "active": [
+        "QUEUE",
+        "WORKER",
+        "CAPACITY"
+      ],
+      "conflict": [],
+      "decision": "REVIEW",
+      "hypothesis": null,
+      "matches": [
+        {
+          "id": "RB01",
+          "score": 2
+        },
+        {
+          "id": "RB02",
+          "score": 2
+        },
+        {
+          "id": "RB03",
+          "score": 1
+        }
+      ],
+      "missing": [
+        "STORE",
+        "CLIENT",
+        "SESSION"
+      ],
+      "not_ruled_out": [
+        {
+          "check": "STORE",
+          "reason": "MISSING",
+          "runbook": "RB03"
+        }
+      ],
+      "reason": "AMBIGUOUS",
+      "stale": [],
+      "ticket": "T112",
+      "timeline": [
+        {
+          "minute": 300,
+          "signal": "CAPACITY",
+          "state": "FAIL"
+        },
+        {
+          "minute": 325,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 325,
+          "signal": "WORKER",
+          "state": "FAIL"
+        }
+      ]
+    },
+    "title": "Two matches at minute 330",
+    "why": "CAPACITY failed exactly 30 minutes ago. Both RB01 and RB02 still match."
+  },
+  {
+    "check": "PASS",
+    "exit": 1,
+    "id": "age-31",
+    "input": {
+      "as_of": 331,
+      "events": [
+        {
+          "minute": 300,
+          "signal": "CAPACITY",
+          "state": "FAIL"
+        },
+        {
+          "minute": 325,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 325,
+          "signal": "WORKER",
+          "state": "FAIL"
+        }
+      ],
+      "impact": "TEAM",
+      "ticket": "T112",
+      "version": 1
+    },
+    "output": {
+      "active": [
+        "QUEUE",
+        "WORKER"
+      ],
+      "conflict": [],
+      "decision": "REVIEW",
+      "hypothesis": null,
+      "matches": [
+        {
+          "id": "RB01",
+          "score": 2
+        },
+        {
+          "id": "RB02",
+          "score": 1
+        },
+        {
+          "id": "RB03",
+          "score": 1
+        }
+      ],
+      "missing": [
+        "STORE",
+        "CLIENT",
+        "SESSION"
+      ],
+      "not_ruled_out": [
+        {
+          "check": "CAPACITY",
+          "reason": "STALE",
+          "runbook": "RB02"
+        },
+        {
+          "check": "STORE",
+          "reason": "MISSING",
+          "runbook": "RB03"
+        }
+      ],
+      "reason": "OPEN_ALTERNATIVES",
+      "stale": [
+        "CAPACITY"
+      ],
+      "ticket": "T112",
+      "timeline": [
+        {
+          "minute": 300,
+          "signal": "CAPACITY",
+          "state": "FAIL"
+        },
+        {
+          "minute": 325,
+          "signal": "QUEUE",
+          "state": "FAIL"
+        },
+        {
+          "minute": 325,
+          "signal": "WORKER",
+          "state": "FAIL"
+        }
+      ]
+    },
+    "title": "The same observations one minute later",
+    "why": "CAPACITY is stale. Recheck it and collect STORE. No new observation has settled the cause."
   },
   {
     "check": "PASS",
@@ -424,6 +728,13 @@
         "CAPACITY",
         "CLIENT",
         "SESSION"
+      ],
+      "not_ruled_out": [
+        {
+          "check": "WORKER",
+          "reason": "MISSING",
+          "runbook": "RB03"
+        }
       ],
       "reason": "SITE_IMPACT",
       "stale": [],
@@ -464,6 +775,7 @@
         "CLIENT",
         "SESSION"
       ],
+      "not_ruled_out": [],
       "reason": "INCOMPLETE",
       "stale": [],
       "ticket": "T106",
@@ -516,6 +828,28 @@
         "CAPACITY",
         "CLIENT",
         "SESSION"
+      ],
+      "not_ruled_out": [
+        {
+          "check": "QUEUE",
+          "reason": "STALE",
+          "runbook": "RB01"
+        },
+        {
+          "check": "QUEUE",
+          "reason": "STALE",
+          "runbook": "RB02"
+        },
+        {
+          "check": "CAPACITY",
+          "reason": "MISSING",
+          "runbook": "RB02"
+        },
+        {
+          "check": "STORE",
+          "reason": "MISSING",
+          "runbook": "RB03"
+        }
       ],
       "reason": "PARTIAL",
       "stale": [
@@ -579,7 +913,7 @@
         "SESSION"
       ],
       "decision": "REVIEW",
-      "hypothesis": "WORKER_STALL",
+      "hypothesis": null,
       "matches": [
         {
           "id": "RB01",
@@ -598,6 +932,28 @@
         "STORE",
         "CAPACITY",
         "CLIENT"
+      ],
+      "not_ruled_out": [
+        {
+          "check": "CAPACITY",
+          "reason": "MISSING",
+          "runbook": "RB02"
+        },
+        {
+          "check": "STORE",
+          "reason": "MISSING",
+          "runbook": "RB03"
+        },
+        {
+          "check": "CLIENT",
+          "reason": "MISSING",
+          "runbook": "RB04"
+        },
+        {
+          "check": "SESSION",
+          "reason": "CONFLICT",
+          "runbook": "RB04"
+        }
       ],
       "reason": "CONFLICT",
       "stale": [],
@@ -626,7 +982,7 @@
       ]
     },
     "title": "A contradiction next to a complete match",
-    "why": "SESSION both failed and passed at minute 500. RB01 is complete and keeps its hypothesis, but a person should settle the contradiction first."
+    "why": "SESSION both failed and passed at minute 500. Resolve the conflict and check the missing signals before naming a hypothesis."
   },
   {
     "check": "PASS",
@@ -687,6 +1043,7 @@
       "hypothesis": null,
       "matches": [],
       "missing": [],
+      "not_ruled_out": [],
       "reason": "ALL_CLEAR",
       "stale": [],
       "ticket": "T109",

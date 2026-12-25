@@ -34,9 +34,9 @@ class Documents(unittest.TestCase):
         self.assertEqual(dict(after, events=before["events"]), before)
 
     def test_the_version_is_the_same_everywhere(self):
-        self.assertEqual(triage.VERSION, "0.1.0")
-        self.assertIn("Version 0.1.0.", read("README.md"))
-        self.assertIn("version 0.1.0", read("docs/known-limitations.md"))
+        self.assertEqual(triage.VERSION, "0.2.0")
+        self.assertIn("Version 0.2.0.", read("README.md"))
+        self.assertIn("version 0.2.0", read("docs/known-limitations.md"))
 
     def test_the_documented_runbooks_and_limits_match_the_code(self):
         for path in ("README.md", "docs/triage-policy.md"):

@@ -24,7 +24,10 @@ diff -u demo/results/summary.md demo-results/summary.md
 | partial | one failure and two leads | 1 |
 | matched | one complete match | 1 |
 | tied | two complete matches and no hypothesis | 1 |
-| tie-resolved | the tied ticket after one newer pass | 1 |
+| tie-resolved | CAPACITY passes, but STORE still needs a check | 1 |
+| store-checked | a STORE pass closes the last alternative | 1 |
+| age-30 | a CAPACITY failure still counts at 30 minutes | 1 |
+| age-31 | the same failure expires without confirming a cause | 1 |
 | site | one failure on a SITE ticket | 1 |
 | site-without-evidence | a SITE ticket with no events, which does not escalate | 1 |
 | stale | failures 30 and 31 minutes old | 1 |
@@ -39,6 +42,6 @@ Inputs, explanations and expected answers are literal values in `demo/scenarios.
 
 PASS means that the exit code, the output bytes and the empty standard error all matched. Exit 1 or 2 from a scenario can therefore be a PASS. The runner itself exits 0 when every scenario passes and 1 when any fails.
 
-For each report, the first table shows the latest minute of every signal and how it was judged. The second table lists the runbooks with the signals that matched.
+For each report, the first table shows the latest minute of every signal and how it was judged. The next tables, when present, list matching runbooks and the checks needed to resolve open alternatives.
 
 If a write fails, or you press Ctrl-C while it writes, the runner removes the files it created. It leaves the directory in place when something else has written there. When several runs use the same new directory, the first to create it wins and the others exit 2.

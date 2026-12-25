@@ -42,12 +42,29 @@ def second_opinion(value):
         elif own[-1]["state"] == "FAIL":
             lists["active"].append(name)
     matches, hypothesis, full = by_index(lists["active"])
+    # Derive the missing checks from the signal index, independently of the product's pairs.
+    pending = {s: k.upper() for k in ("stale", "missing", "conflict") for s in lists[k]}
+    checks = []
+    for book in MEANS:
+        pair = [s for s in SIGNALS if book in LISTED_IN[s]]
+        if any(s not in pending and s not in lists["active"] for s in pair):
+            continue
+        latest_failure = False
+        for signal in pair:
+            own = [e for e in kept if e["signal"] == signal]
+            if own and any(e["state"] == "FAIL" and e["minute"] == own[-1]["minute"] for e in own):
+                latest_failure = True
+        if latest_failure:
+            checks.extend({"runbook": book, "check": s, "reason": pending[s]} for s in pair if s in pending)
+    if checks:
+        hypothesis = None
     rules = ((value["impact"] == "SITE" and lists["active"], "ESCALATE", "SITE_IMPACT"),
              (lists["conflict"], "REVIEW", "CONFLICT"), (full > 1, "REVIEW", "AMBIGUOUS"),
+             (full == 1 and checks, "REVIEW", "OPEN_ALTERNATIVES"),
              (full == 1, "ESCALATE", "MATCHED"), (lists["active"], "COLLECT", "PARTIAL"),
              (lists["stale"] or lists["missing"], "COLLECT", "INCOMPLETE"), (True, "MONITOR", "ALL_CLEAR"))
     decision, reason = next(rule[1:] for rule in rules if rule[0])
-    return dict(lists, ticket=value["ticket"], timeline=kept, matches=matches, hypothesis=hypothesis, decision=decision,
+    return dict(lists, not_ruled_out=checks, ticket=value["ticket"], timeline=kept, matches=matches, hypothesis=hypothesis, decision=decision,
                 reason=reason)
 
 
@@ -97,7 +114,7 @@ class Exhaustive(unittest.TestCase):
             answer = triage.analyze(value)
             self.assertEqual(answer, second_opinion(value), seed)
             reasons.add(answer["reason"])
-        self.assertEqual(len(reasons), 7)
+        self.assertEqual(len(reasons), 8)
 
 
 class Evidence(unittest.TestCase):
@@ -140,7 +157,7 @@ class Decisions(unittest.TestCase):
 
     def test_a_site_failure_comes_before_a_conflict_and_a_tie(self):
         pair = [event("QUEUE", "FAIL"), event("WORKER", "FAIL")]
-        self.assertEqual(self.outcome(*pair, *CONFLICT, impact="SITE"), ("ESCALATE", "SITE_IMPACT", "WORKER_STALL"))
+        self.assertEqual(self.outcome(*pair, *CONFLICT, impact="SITE"), ("ESCALATE", "SITE_IMPACT", None))
         self.assertEqual(self.outcome(*pair, event("STORE", "FAIL"), impact="SITE"), ("ESCALATE", "SITE_IMPACT", None))
 
     def test_site_impact_without_an_active_failure_does_not_escalate(self):
@@ -149,27 +166,27 @@ class Decisions(unittest.TestCase):
         self.assertEqual(self.outcome(*(event(s, "PASS") for s in SIGNALS), impact="SITE"),
                          ("MONITOR", "ALL_CLEAR", None))
 
-    def test_a_conflict_comes_before_a_match_and_keeps_its_hypothesis(self):
+    def test_a_conflict_comes_before_open_alternatives(self):
         pair = [event("QUEUE", "FAIL"), event("WORKER", "FAIL")]
-        self.assertEqual(self.outcome(*pair, *CONFLICT), ("REVIEW", "CONFLICT", "WORKER_STALL"))
+        self.assertEqual(self.outcome(*pair, *CONFLICT), ("REVIEW", "CONFLICT", None))
         self.assertEqual(self.outcome(*pair, event("CAPACITY", "FAIL"), *CONFLICT), ("REVIEW", "CONFLICT", None))
 
     def test_a_contradicted_signal_does_not_complete_a_runbook(self):
         answer = report(*CONFLICT, event("SESSION", "FAIL"))
         self.assertEqual((answer["matches"], answer["hypothesis"]), ([{"id": "RB04", "score": 1}], None))
 
-    def test_a_match_is_not_weakened_by_missing_or_stale_signals(self):
+    def test_a_stale_queue_leaves_a_competing_runbook_open(self):
         pair = [event("STORE", "FAIL"), event("WORKER", "FAIL")]
-        self.assertEqual(self.outcome(*pair, event("QUEUE", "FAIL", 0)), ("ESCALATE", "MATCHED", "STORE_UNAVAILABLE"))
+        self.assertEqual(self.outcome(*pair, event("QUEUE", "FAIL", 0)), ("REVIEW", "OPEN_ALTERNATIVES", None))
 
-    def test_one_newer_pass_turns_a_tie_into_a_match(self):
+    def test_one_pass_cannot_settle_an_unchecked_store(self):
         tied = [event("QUEUE", "FAIL", 90), event("WORKER", "FAIL", 90), event("CAPACITY", "FAIL", 90)]
         self.assertEqual(self.outcome(*tied), ("REVIEW", "AMBIGUOUS", None))
-        self.assertEqual(self.outcome(*tied, event("CAPACITY", "PASS", 91)), ("ESCALATE", "MATCHED", "WORKER_STALL"))
+        self.assertEqual(self.outcome(*tied, event("CAPACITY", "PASS", 91)), ("REVIEW", "OPEN_ALTERNATIVES", None))
 
     def test_the_report_has_exactly_the_specified_fields(self):
         self.assertEqual(set(report()), {"ticket", "timeline", "active", "stale", "conflict", "missing", "matches",
-                                         "hypothesis", "decision", "reason"})
+                                         "hypothesis", "decision", "reason", "not_ruled_out"})
 
     def test_event_and_key_order_do_not_matter_and_the_input_is_unchanged(self):
         for seed in range(60):

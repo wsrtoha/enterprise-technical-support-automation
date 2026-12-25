@@ -51,13 +51,14 @@ class Results(Workspace):
 
     def test_the_scenarios_cover_every_decision_and_reason(self):
         scenarios = {s["id"]: s for s in demo.load_scenarios()}
-        self.assertEqual(list(scenarios), ["clear", "partial", "matched", "tied", "tie-resolved", "site",
+        self.assertEqual(list(scenarios), ["clear", "partial", "matched", "tied", "tie-resolved",
+                                           "store-checked", "age-30", "age-31", "site",
                                            "site-without-evidence", "stale", "conflict", "recovery", "future-event",
                                            "malformed"])
         reports = [s["expect"] for s in scenarios.values() if "decision" in s["expect"]]
         self.assertEqual({(r["decision"], r["reason"]) for r in reports}, {
             ("ESCALATE", "SITE_IMPACT"), ("REVIEW", "CONFLICT"), ("REVIEW", "AMBIGUOUS"), ("ESCALATE", "MATCHED"),
-            ("COLLECT", "PARTIAL"), ("COLLECT", "INCOMPLETE"), ("MONITOR", "ALL_CLEAR")})
+            ("REVIEW", "OPEN_ALTERNATIVES"), ("COLLECT", "PARTIAL"), ("COLLECT", "INCOMPLETE"), ("MONITOR", "ALL_CLEAR")})
         for scenario in scenarios.values():
             self.assertEqual(triage.triage(demo.stdin_bytes(scenario)),
                              (scenario["expect_exit"], demo.encode(scenario["expect"]) + b"\n"))
@@ -68,7 +69,8 @@ class Results(Workspace):
         conflict = [s for s in demo.load_scenarios() if s["id"] == "conflict"][0]
         text = demo.summary([demo.run_scenario(conflict)])
         for line in ("| QUEUE | 495 | FAIL | active |", "| SESSION | 500 | FAIL and PASS | conflict |",
-                     "| STORE | - | - | missing |", "| RB01 | 2 | QUEUE, WORKER |", "| RB02 | 1 | QUEUE |"):
+                     "| STORE | - | - | missing |", "| RB01 | 2 | QUEUE, WORKER |", "| RB02 | 1 | QUEUE |",
+                     "| RB03 | STORE | MISSING |", "| RB04 | SESSION | CONFLICT |"):
             self.assertIn(line + "\n", text)
 
     def test_a_wrong_answer_fails_and_exits_1(self):

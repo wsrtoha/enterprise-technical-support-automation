@@ -4,9 +4,13 @@ flowchart LR
     validate --> timeline["timeline: distinct events in order"]
     timeline --> evidence["evidence: latest minute of each signal"]
     evidence --> runbooks["runbooks: rank by active signals"]
-    runbooks --> hypothesis["hypothesis: only one complete match"]
-    evidence --> decision["decision: first of seven rules"]
-    hypothesis --> decision
+    evidence --> checks["open checks: missing, stale or conflicting"]
+    runbooks --> hypothesis["hypothesis: one match and no open lead"]
+    checks --> hypothesis
+    evidence --> decision["decision: first of eight rules"]
+    runbooks --> decision
+    checks --> decision
     decision --> person["report for a support engineer"]
+    hypothesis --> person
     parse -->|refused| invalid["INVALID, exit 2"]
     validate -->|refused| invalid

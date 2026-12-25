@@ -18,3 +18,9 @@ A separate read-only audit pass by the same tooling then tried to break the cand
 | Output that is not JSON and an ignored Ctrl-C had no test | `test_a_wrong_answer_fails_and_exits_1`, `test_an_ignored_ctrl_c_stays_ignored` |
 | The limitations named Ctrl-C at startup only for `triage.py` | L-12 now covers the demonstration runner. |
 | The quick start assumed that `python3` exists on Windows | The README names `python` as well. |
+
+## v0.2.0 correction
+
+Version 0.1.0 could name a hypothesis when a competing failure expired, although no new observation had been made. Version 0.2.0 keeps that lead open and lists the checks it still needs in `not_ruled_out`. `test_expiring_a_competitor_does_not_break_a_tie` and `test_time_alone_cannot_create_a_hypothesis` cover the change.
+
+A second AI provider wrote this correction. The tooling that built version 0.1.0 reviewed its code, tests and documents. During that review, ten changes to the new rules were tried one at a time, and the suite caught all ten. The review also restored two statements in the documents: a hypothesis is not a confirmed cause, and a support engineer decides what happens next.

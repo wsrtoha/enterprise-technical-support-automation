@@ -106,6 +106,10 @@ def tables(result):
         lines += ["", "| Runbook | Score | Matched signals |", "|---|---|---|"]
         lines += ["| %s | %d | %s |" % (match["id"], match["score"], ", ".join(
             signal for signal in RUNBOOKS[match["id"]] if signal in report["active"])) for match in report["matches"]]
+    if report["not_ruled_out"]:
+        lines += ["", "| Open runbook | Check | Reason |", "|---|---|---|"]
+        lines += ["| %s | %s | %s |" % (row["runbook"], row["check"], row["reason"])
+                  for row in report["not_ruled_out"]]
     return lines
 
 
